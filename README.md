@@ -80,7 +80,8 @@ mol.get_forces()                                            # −∇E (eV/Å)
 mol.calc.results["transition_dipole"]                       # every output of cismace.predict
 ```
 
-`examples/optimize_s1.py` optimises the S1 geometry of benzaldehyde with BFGS.
+`examples/optimize_s1.py` optimises the S1 geometry of benzaldehyde with BFGS, taking S0 from the S0-only MACE
+(see [Pretrained models](#s0-only-mace)).
 
 ### Command line
 
@@ -140,6 +141,22 @@ standard deviation over the three seeds of each kind.
   couplings). The paper
   uses these models for S1 geometry optimisation (`examples/optimize_s1.py`).
 
+### S0-only MACE
+
+| name | training data |
+|---|---|
+| `mace-s0-paper` | equilibrium structures |
+| `mace-s0-paper-noneq` | + off-equilibrium structures |
+
+Two standard MACE models (mace-torch format; 128 channels, L = 1, two interactions, 5 Å cutoff) trained on the S0 energies and
+gradients of the same structures as `cis-mace-paper-s*` and `cis-mace-paper-noneq-s*`. In the S1 optimisations of the paper, the S0
+energy and gradient came either from these models or from CIS-MACE itself; the excitation energy always comes from CIS-MACE.
+
+```python
+s0 = cismace.load_s0_mace("mace-s0-paper-noneq")            # mace.calculators.MACECalculator, float64
+mol.calc = CISMACECalculator(cismace.load_model("cis-mace-paper-noneq-s0"), state="S1", s0_calculator=s0)
+```
+
 ## Training
 
 The training data are four `.npz` files with the same molecules in the same order; `docs/data_format.md` lists the keys.
@@ -165,7 +182,8 @@ energy and gradient (`cismace/training/loss.py`).
 - `cis-mace-paper-s*` were trained on ground-state equilibrium geometries only. Geometry optimisations and dynamics leave this
   region quickly; excited-state optimisations with these models are not reliable. For geometry optimisation use
   `cis-mace-paper-noneq-s*`, and check important structures and energies against reference calculations: in the paper,
-  S1 optimisations with these models alone met the success criteria for 44 of 300 test molecules.
+  S1 optimisations with the models alone met the success criteria for 69 of 300 test molecules with S0 from `mace-s0-paper-noneq`
+  and for 44 with S0 from CIS-MACE itself.
 - The reference method, TD-ωB97X-D, is a single-reference method: near conical intersections, for doubly excited states and in other
   regions of strong multireference character the targets themselves are outside its scope.
 - Accuracy decreases for molecules much larger than the training molecules, in particular for long conjugated systems.
@@ -197,7 +215,7 @@ cismace/
   training/         data, loss and training loop
   cli.py            cismace-predict, cismace-train
 configs/            settings of the paper (equilibrium and off-equilibrium training data)
-weights/            released weights
+weights/            released weights (CIS-MACE and S0-only MACE)
 examples/           example molecules and scripts
 docs/               training data format
 tests/

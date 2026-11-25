@@ -9,18 +9,21 @@ from .properties import E_ANGSTROM_TO_DEBYE
 class CISMACECalculator(Calculator):
     """Energy and forces of ``state`` ("S0", "S1", …, "T1", …): E = E_S0 + ω_state, F = −∇E.
 
-    ``model`` is a loaded :class:`cismace.CISMACE` (see :func:`cismace.load_model`). Besides "energy", "forces" and "dipole" (the
-    state's dipole in e·Å), ``calc.results`` holds every output of :func:`cismace.predict` for the current geometry: excitation energies,
-    transition dipoles, oscillator strengths, excited-state and excited-to-excited dipoles and spin–orbit couplings.
+    ``model`` is a loaded :class:`cismace.CISMACE` (see :func:`cismace.load_model`). E_S0 and its gradient come from the model itself,
+    or from ``s0_calculator`` (any ASE calculator, e.g. the S0-only MACE of :func:`cismace.load_s0_mace`), with ω_state and its gradient
+    from CIS-MACE. Besides "energy", "forces" and "dipole" (the state's dipole in e·Å), ``calc.results`` holds every output of
+    :func:`cismace.predict` for the current geometry: excitation energies, transition dipoles, oscillator strengths, excited-state and
+    excited-to-excited dipoles and spin–orbit couplings.
     """
 
     implemented_properties = ["energy", "free_energy", "forces", "dipole"]
 
-    def __init__(self, model, state="S0", **kwargs):
+    def __init__(self, model, state="S0", s0_calculator=None, **kwargs):
         super().__init__(**kwargs)
         self.model = model
         self.state = state
         self.kind, self.n = parse_state(state)
+        self.s0_calculator = s0_calculator
 
     def calculate(self, atoms=None, properties=("energy",), system_changes=all_changes):
         super().calculate(atoms, properties, system_changes)
@@ -28,6 +31,12 @@ class CISMACECalculator(Calculator):
         res = predict(self.model, [self.atoms], gradients=want, triplets=True)[0]
         grad = res["gradient_S0"].astype(np.float64)
         energy = float(res["energy_s0"])
+        if self.s0_calculator is not None:                                     # S0 from another model
+            a = self.atoms.copy()
+            a.calc = self.s0_calculator
+            energy = float(a.get_potential_energy())
+            grad = -np.asarray(a.get_forces(), np.float64)
+            res["energy_s0_external"] = np.asarray(energy)
         if self.n == 0:
             dipole = res["ground_dipole"]
         else:

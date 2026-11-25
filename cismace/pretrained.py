@@ -23,6 +23,10 @@ PRETRAINED = {                                                                 #
     "cis-mace-paper-noneq-s2": ("cis-mace-paper-noneq-s2.pt", "e91d72ca1867f3db5fc1db6c013f13d6a61920fdffc161f307c8b3ff019f90f7"),
 }
 DEFAULT_MODEL = "cis-mace-paper-s0"
+S0_MACE = {                                                                    # S0-only MACE models of the paper (mace-torch format)
+    "mace-s0-paper": ("mace-s0-paper.model", "8986fe2ceaa4c911102f08cf48f406eb95c9e37428e8487e77275f96ad7e097d"),
+    "mace-s0-paper-noneq": ("mace-s0-paper-noneq.model", "df263af0e947ad84f294a1830e626d901cb92420c59e19728c6f8e119419a5a9"),
+}
 
 
 def sha256(path):
@@ -33,14 +37,15 @@ def sha256(path):
     return h.hexdigest()
 
 
-def resolve(name_or_path):
-    """A path, or a name of ``PRETRAINED`` looked up in $CISMACE_WEIGHTS and the repository's weights/ directory."""
+def resolve(name_or_path, registry=None):
+    """A path, or a name of ``PRETRAINED`` (or ``S0_MACE``) looked up in $CISMACE_WEIGHTS and the repository's weights/ directory."""
+    registry = PRETRAINED if registry is None else registry
     p = Path(name_or_path)
-    if p.suffix == ".pt" and p.exists():
+    if p.suffix in (".pt", ".model") and p.exists():
         return p
-    if name_or_path not in PRETRAINED:
-        raise FileNotFoundError(f"{name_or_path}: not a file and not one of {sorted(PRETRAINED)}")
-    fname, digest = PRETRAINED[name_or_path]
+    if name_or_path not in registry:
+        raise FileNotFoundError(f"{name_or_path}: not a file and not one of {sorted(registry)}")
+    fname, digest = registry[name_or_path]
     for d in [os.environ.get("CISMACE_WEIGHTS"), WEIGHTS_DIR]:
         if d and (Path(d) / fname).exists():
             path = Path(d) / fname
@@ -103,3 +108,11 @@ def load_model(name_or_path=DEFAULT_MODEL, device=None, cueq="auto", eval_mode=T
     if eval_mode:
         model = model.eval().requires_grad_(False)
     return model
+
+
+def load_s0_mace(name_or_path="mace-s0-paper-noneq", device=None, default_dtype="float64"):
+    """The S0-only MACE of the paper as an ASE calculator (``mace.calculators.MACECalculator``), for ``CISMACECalculator(s0_calculator=…)``.
+    float64 by default: total energies of ~10⁴ eV lose ~10⁻³ eV in float32."""
+    from mace.calculators import MACECalculator
+    device = device or ("cuda" if torch.cuda.is_available() else "cpu")
+    return MACECalculator(model_paths=str(resolve(name_or_path, S0_MACE)), device=str(device), default_dtype=default_dtype)
