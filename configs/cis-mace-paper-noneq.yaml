@@ -1,0 +1,65 @@
+# Settings of the models of the paper trained with additional off-equilibrium structures (rows of subset "extra";
+# three runs: training.seed = 0, 1, 2). Same as cis-mace-paper.yaml except the data and accumulate = 2.
+# Point the four data files to the training data with the extra rows (keys in docs/data_format.md).
+data:
+  singlets: data/noneq/singlets.npz
+  triplets: data/noneq/triplets.npz
+  triplet_gradients: data/noneq/triplet_gradients.npz
+  ground_state: data/noneq/ground_state.npz
+  n_train: 45000            # first 45,000 training molecules of the split (subset/split_pos in the singlet file)
+  limit: 0                  # >0: only the first N molecules of each split and of the extra rows (for quick tests)
+
+model:
+  n_states: 10              # S1–S10 and T1–T10
+  window: [16, 16]          # occupied and virtual orbitals of the active space
+  channels: 128             # MACE channels (L = 0 and 1) = width of the head
+  n_layers: 2               # MACE interactions
+  cutoff: 5.0               # Å
+  n_rbf: 20
+  norm_eps: 1.0
+  eig_eps: 1.0e-3           # broadening of the eigenvector gradients
+  eht_scale: 0.25           # initial c_EHT
+  cueq: true                # cuEquivariance for the MACE blocks (false: e3nn)
+
+loss:
+  energy: 10.0
+  transition_dipole: 1.0
+  excited_state_dipole: 1.0
+  interstate_dipole: 0.1
+  ground_dipole: 1.0
+  triplet_energy: 1.0
+  triplet_dipole: 1.0
+  triplet_interstate_dipole: 0.1
+  soc_s0_t: 1.0
+  soc_s_t: 1.0
+  gradient: 1.0
+  triplet_gradient: 1.0
+  s0_energy: 1.0
+  s0_gradient: 1.0
+  gradient_states: 3        # gradient terms for S1–S3 and T1–T3
+  scale_states: 3           # normalisation constants from S1–S3
+  excited_dipole_scale: 0.65  # label of the excited-state dipoles: mu_0 + 0.65 (CIS-type dipole − mu_0)
+
+training:
+  seed: 0
+  batch_size: 100
+  accumulate: 2             # each batch of 100 in two pieces of 50 (as in the paper runs)
+  eval_batch_size: 25
+  lr: 2.0e-3
+  weight_decay: 0.0
+  warmup_steps: 1350
+  lr_factor: 0.5
+  lr_patience: 10
+  patience: 40
+  min_lr: 1.0e-6
+  max_epochs: 300
+  max_hours: 400.0
+  ema: 0.999
+  clip: 10.0
+  skip_spike: 20.0          # skip a batch whose gradient norm is above 20 × the median of the last 200
+  fp32: true                # no TF32
+  step_log: false
+  test: true                # evaluate model.pt on the test split at the end (metrics.json)
+  device: cuda
+
+out: runs/cis-mace-noneq-s0
