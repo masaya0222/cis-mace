@@ -30,7 +30,7 @@ H, C, N, O and F at the TD-ωB97X-D/6-31G(d) level.
 Install [PyTorch](https://pytorch.org/get-started/locally/) for your platform first, then:
 
 ```bash
-git clone https://github.com/<owner>/cis-mace.git
+git clone https://github.com/masaya0222/cis-mace.git
 cd cis-mace
 pip install -e .
 ```
