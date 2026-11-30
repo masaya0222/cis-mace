@@ -9,7 +9,7 @@ dipoles, excited-state dipoles, excited-to-excited transition dipoles and spin�
 and their gradients from automatic differentiation. The released models give S1–S10 and T1–T10 of closed-shell molecules of
 H, C, N, O and F at the TD-ωB97X-D/6-31G(d) level.
 
-- Paper: M. Hagai, J. K. Fujimoto, T. Yanai, *CIS-MACE: An Excited-State Machine-Learning Potential with an Explicit Electronic-State Representation* (ChemRxiv, link to be added)
+- Paper: M. Hagai, K. J. Fujimoto, T. Yanai, *CIS-MACE: An Excited-State Machine-Learning Potential with an Explicit Electronic-State Representation* (ChemRxiv, link to be added)
 - Training data: Zenodo, [doi:10.5281/zenodo.24538813](https://doi.org/10.5281/zenodo.24538813)
 
 ## Contents
@@ -226,7 +226,7 @@ tests/
 ```bibtex
 @article{hagai2026cismace,
   title   = {{CIS-MACE}: An Excited-State Machine-Learning Potential with an Explicit Electronic-State Representation},
-  author  = {Hagai, Masaya and Fujimoto, J. Kazuhiro and Yanai, Takeshi},
+  author  = {Hagai, Masaya and Fujimoto, Kazuhiro J. and Yanai, Takeshi},
   year    = {2026},
   note    = {Preprint, ChemRxiv}
 }
