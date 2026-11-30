@@ -24,5 +24,8 @@ preferred-citation:
       given-names: Kazuhiro J.
     - family-names: Yanai
       given-names: Takeshi
+  journal: "ChemRxiv"
   year: 2026
-  notes: "Preprint; DOI to be added on release."
+  doi: "10.26434/chemrxiv.15012995/v1"
+  url: "https://doi.org/10.26434/chemrxiv.15012995/v1"
+  notes: "Preprint"
