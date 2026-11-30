@@ -16,7 +16,7 @@ authors:
     affiliation: "Department of Chemistry, Graduate School of Science, Nagoya University"
 preferred-citation:
   type: article
-  title: "CIS-MACE: An Excited-State Interatomic Potential Unifying Energies and Couplings through Configuration Interaction"
+  title: "CIS-MACE: An Excited-State Machine-Learning Potential with an Explicit Electronic-State Representation"
   authors:
     - family-names: Hagai
       given-names: Masaya
